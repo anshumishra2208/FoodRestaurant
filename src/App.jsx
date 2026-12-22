@@ -11,11 +11,11 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);;
   const dispatch = useDispatch()
 
-  const selectedFormat = useSelector((state)=>state.filter);
+  const selectedFormat = useSelector((state)=>state.filter.format);
 
   function handleFormatChange(format) {
     dispatch(setFormat(format))
-    console.log('Selected format:', format);
+    
   }
 
 
