@@ -2,23 +2,29 @@
 import { useEffect, useState } from "react";
 import RestaurantList from "./components/RestaurantList.jsx";
 import FormatFilter from "./components/FormatFilter.jsx";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { setIsPaid } from "./store/slices/filterSlice.js";
 
 export default function App() {
   const [restaurants, setRestaurants] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const dispatch = useDispatch()
   const selectedFormat = useSelector((state) => state.filter.format)
-  console.log(selectedFormat);
+  const selectedDelivery = useSelector((state) => state.filter.isPaid)
+  console.log(selectedDelivery);
 
-  console.log(selectedFormat);
   async function fetchRestaurants() {
 
     let api = "https://ntzrxnomzsnithysogav.supabase.co/functions/v1/restaurants"
     if (selectedFormat !== "All formats" && selectedFormat !== "") {
       api = `https://ntzrxnomzsnithysogav.supabase.co/functions/v1/restaurants?format=eq.${selectedFormat}`
     }
-
+    if (selectedDelivery === "free") {
+      api = `https://ntzrxnomzsnithysogav.supabase.co/functions/v1/restaurants?format=eq.${selectedFormat}&deliveryFee=eq.0`
+    }
+    if (selectedDelivery === "paid")
+      api = `https://ntzrxnomzsnithysogav.supabase.co/functions/v1/restaurants?format=eq.${selectedFormat}&deliveryFee=gt.0`
     try {
       const response = await fetch(api);
       const data = await response.json();
@@ -32,7 +38,12 @@ export default function App() {
 
   useEffect(() => {
     fetchRestaurants();
-  }, [selectedFormat]);
+  }, [selectedFormat , selectedDelivery]);
+
+  function handleDelivery(delivery) {
+    dispatch(setIsPaid(delivery))
+    // console.log(delivery);
+  }
 
   return (
     <main className="page-shell">
@@ -77,7 +88,11 @@ export default function App() {
 
           <div>
             <p className="filter-label">Delivery</p>
-            <select>
+            <select
+              value={selectedDelivery}
+              onChange={(e) => handleDelivery(e.target.value)}
+
+            >
               <option value="">All</option>
               <option value="free">Free delivery</option>
               <option value="paid">Paid delivery</option>

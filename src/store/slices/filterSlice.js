@@ -15,5 +15,5 @@ const filterSlice = createSlice({
         }
     }
 })
-export const { setFormat } = filterSlice.actions
+export const { setFormat , setIsPaid} = filterSlice.actions
 export default filterSlice.reducer;
