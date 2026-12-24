@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import RestaurantList from "./components/RestaurantList.jsx";
 import FormatFilter from "./components/FormatFilter.jsx";
 import { useDispatch, useSelector } from "react-redux";
-import { setCities, setCuisine, setIsPaid } from "./store/slices/filterSlice.js";
+import { setCities, setCuisine, setIsPaid, setSort } from "./store/slices/filterSlice.js";
 
 export default function App() {
   const [restaurants, setRestaurants] = useState([]);
@@ -14,7 +14,7 @@ export default function App() {
   const selectedDelivery = useSelector((state) => state.filter.isPaid)
   const selectedCity = useSelector((state) => state.filter.city)
   const selectedCuisine = useSelector((state) => state.filter.cuisine)
-  console.log(selectedCuisine);
+  const selectedSort = useSelector((state) => state.filter.sort)
   async function fetchRestaurants() {
 
     const params = new URLSearchParams();
@@ -30,8 +30,11 @@ export default function App() {
     if (selectedCity) {
       params.set("city", `eq.${selectedCity}`)
     }
-    if(selectedCuisine){
+    if (selectedCuisine) {
       params.set("cuisine", `eq.${selectedCuisine}`)
+    }
+    if(selectedSort){
+      params.set("order" , selectedSort)
     }
 
     const str = params.toString()
@@ -51,7 +54,7 @@ export default function App() {
 
   useEffect(() => {
     fetchRestaurants();
-  }, [selectedFormat, selectedDelivery, selectedCity, selectedCuisine]);
+  }, [selectedFormat, selectedDelivery, selectedCity, selectedCuisine , selectedSort]);
 
   function handleDelivery(delivery) {
     dispatch(setIsPaid(delivery))
@@ -63,6 +66,10 @@ export default function App() {
 
   function handleCusine(cuisine) {
     dispatch(setCuisine(cuisine))
+  }
+
+  function handleSort(sort){
+    dispatch(setSort(sort))
   }
 
   return (
@@ -148,7 +155,7 @@ export default function App() {
           </div>
           <div>
             <p className="filter-label">Sort</p>
-            <select>
+            <select value={selectedSort} onChange={(e)=> handleSort(e.target.value)}>
               <option value="">Default sorting</option>
               <option value="rating.desc">Rating: High to Low</option>
               <option value="rating.asc">Rating: Low to High</option>
