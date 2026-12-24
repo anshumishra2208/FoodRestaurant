@@ -4,7 +4,8 @@ const filterSlice = createSlice({
     name: "filters",
     initialState: {
         format: "",
-        isPaid: ""
+        isPaid: "",
+        city: ""
     },
     reducers: {
         setFormat(state, action) {
@@ -12,8 +13,11 @@ const filterSlice = createSlice({
         },
         setIsPaid(state, action) {
             state.isPaid = action.payload
+        },
+        setCities(state, action) {
+            state.city = action.payload
         }
     }
 })
-export const { setFormat , setIsPaid} = filterSlice.actions
+export const { setFormat, setIsPaid , setCities} = filterSlice.actions
 export default filterSlice.reducer;

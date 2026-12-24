@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import RestaurantList from "./components/RestaurantList.jsx";
 import FormatFilter from "./components/FormatFilter.jsx";
 import { useDispatch, useSelector } from "react-redux";
-import { setIsPaid } from "./store/slices/filterSlice.js";
+import { setCities, setIsPaid } from "./store/slices/filterSlice.js";
 
 export default function App() {
   const [restaurants, setRestaurants] = useState([]);
@@ -12,12 +12,11 @@ export default function App() {
   const dispatch = useDispatch()
   const selectedFormat = useSelector((state) => state.filter.format)
   const selectedDelivery = useSelector((state) => state.filter.isPaid)
-  console.log(selectedDelivery);
-
+  const selectedCity = useSelector((state) => state.filter.city)
+  console.log(selectedCity);
   async function fetchRestaurants() {
 
     const params = new URLSearchParams();
-
 
     if (selectedFormat !== "") {
       params.set("format", `eq.${selectedFormat}`)
@@ -27,6 +26,9 @@ export default function App() {
     }
     if (selectedDelivery === "paid")
       params.set("deliveryFee", "gt.0")
+    if(selectedCity){
+      params.set("city" , `eq.${selectedCity}`)
+    }
 
     const str = params.toString()
 
@@ -45,11 +47,14 @@ export default function App() {
 
   useEffect(() => {
     fetchRestaurants();
-  }, [selectedFormat, selectedDelivery]);
+  }, [selectedFormat, selectedDelivery, selectedCity]);
 
   function handleDelivery(delivery) {
     dispatch(setIsPaid(delivery))
-    // console.log(delivery);
+  }
+
+  function handleCity(city) {
+    dispatch(setCities(city))
   }
 
   return (
@@ -108,11 +113,20 @@ export default function App() {
 
           <div>
             <p className="filter-label">City</p>
-            <select>
+            <select value={selectedCity} onChange={(e) => handleCity(e.target.value)}>
               <option value="">All cities</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Pune">Pune</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Kolkata">Kolkata</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Jaipur">Jaipur</option>
+              <option value="Lucknow">Lucknow</option>
+              <option value="Chandigarh">Chandigarh</option>
             </select>
           </div>
-
           <div>
             <p className="filter-label">Sort</p>
             <select>
