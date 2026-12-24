@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import RestaurantList from "./components/RestaurantList.jsx";
 import FormatFilter from "./components/FormatFilter.jsx";
 import { useDispatch, useSelector } from "react-redux";
-import { setCities, setIsPaid } from "./store/slices/filterSlice.js";
+import { setCities, setCuisine, setIsPaid } from "./store/slices/filterSlice.js";
 
 export default function App() {
   const [restaurants, setRestaurants] = useState([]);
@@ -13,7 +13,8 @@ export default function App() {
   const selectedFormat = useSelector((state) => state.filter.format)
   const selectedDelivery = useSelector((state) => state.filter.isPaid)
   const selectedCity = useSelector((state) => state.filter.city)
-  console.log(selectedCity);
+  const selectedCuisine = useSelector((state) => state.filter.cuisine)
+  console.log(selectedCuisine);
   async function fetchRestaurants() {
 
     const params = new URLSearchParams();
@@ -26,8 +27,11 @@ export default function App() {
     }
     if (selectedDelivery === "paid")
       params.set("deliveryFee", "gt.0")
-    if(selectedCity){
-      params.set("city" , `eq.${selectedCity}`)
+    if (selectedCity) {
+      params.set("city", `eq.${selectedCity}`)
+    }
+    if(selectedCuisine){
+      params.set("cuisine", `eq.${selectedCuisine}`)
     }
 
     const str = params.toString()
@@ -47,7 +51,7 @@ export default function App() {
 
   useEffect(() => {
     fetchRestaurants();
-  }, [selectedFormat, selectedDelivery, selectedCity]);
+  }, [selectedFormat, selectedDelivery, selectedCity, selectedCuisine]);
 
   function handleDelivery(delivery) {
     dispatch(setIsPaid(delivery))
@@ -55,6 +59,10 @@ export default function App() {
 
   function handleCity(city) {
     dispatch(setCities(city))
+  }
+
+  function handleCusine(cuisine) {
+    dispatch(setCuisine(cuisine))
   }
 
   return (
@@ -88,8 +96,19 @@ export default function App() {
 
           <div>
             <p className="filter-label">Cuisine / Category</p>
-            <select>
+            <select value={selectedCuisine} onChange={(e) => handleCusine(e.target.value)}>
               <option value="">All cuisines</option>
+              <option value="Indian">Indian</option>
+              <option value="Italian">Italian</option>
+              <option value="Japanese">Japanese</option>
+              <option value="Mexican">Mexican</option>
+              <option value="Healthy">Healthy</option>
+              <option value="South Indian">South Indian</option>
+              <option value="Chinese">Chinese</option>
+              <option value="Mughlai">Mughlai</option>
+              <option value="American">American</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Punjabi">Punjabi</option>
             </select>
           </div>
 
