@@ -16,15 +16,22 @@ export default function App() {
 
   async function fetchRestaurants() {
 
-    let api = "https://ntzrxnomzsnithysogav.supabase.co/functions/v1/restaurants"
-    if (selectedFormat !== "All formats" && selectedFormat !== "") {
-      api = `https://ntzrxnomzsnithysogav.supabase.co/functions/v1/restaurants?format=eq.${selectedFormat}`
+    const params = new URLSearchParams();
+
+
+    if (selectedFormat !== "") {
+      params.set("format", `eq.${selectedFormat}`)
     }
     if (selectedDelivery === "free") {
-      api = `https://ntzrxnomzsnithysogav.supabase.co/functions/v1/restaurants?format=eq.${selectedFormat}&deliveryFee=eq.0`
+      params.set("deliveryFee", "eq.0")
     }
     if (selectedDelivery === "paid")
-      api = `https://ntzrxnomzsnithysogav.supabase.co/functions/v1/restaurants?format=eq.${selectedFormat}&deliveryFee=gt.0`
+      params.set("deliveryFee", "gt.0")
+
+    const str = params.toString()
+
+    let api = str ? `https://ntzrxnomzsnithysogav.supabase.co/functions/v1/restaurants?${str}` : "https://ntzrxnomzsnithysogav.supabase.co/functions/v1/restaurants"
+
     try {
       const response = await fetch(api);
       const data = await response.json();
@@ -38,7 +45,7 @@ export default function App() {
 
   useEffect(() => {
     fetchRestaurants();
-  }, [selectedFormat , selectedDelivery]);
+  }, [selectedFormat, selectedDelivery]);
 
   function handleDelivery(delivery) {
     dispatch(setIsPaid(delivery))
